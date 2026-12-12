@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Daily Tracker</title>
+  <meta name="description" content="Track daily weight, steps and fasting on your phone. Data stays on the device in a SQLite file.">
+  <meta name="theme-color" content="#fafaf7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d0f12" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Tracker">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <main id="app">
+    <!-- TODAY -->
+    <section class="view" id="view-today" data-view="today">
+      <header class="top">
+        <p class="eyebrow" id="today-date"></p>
+        <h1>Today</h1>
+      </header>
+
+      <button class="card fast-card" id="today-fast" data-go="fast" type="button">
+        <div class="mini-ring"><svg viewBox="0 0 64 64" aria-hidden="true"><circle class="track" cx="32" cy="32" r="27"/><circle class="prog" id="mini-ring-prog" cx="32" cy="32" r="27"/></svg></div>
+        <div class="fast-card-body">
+          <span class="label">Fasting</span>
+          <strong class="big" id="today-fast-time">Not fasting</strong>
+          <span class="sub" id="today-fast-sub"></span>
+        </div>
+        <span class="chev" aria-hidden="true">›</span>
+      </button>
+
+      <div class="grid2">
+        <article class="card metric weight">
+          <span class="label">Weight</span>
+          <strong class="big" id="today-weight">—</strong>
+          <span class="sub" id="today-weight-sub">No entries yet</span>
+          <div class="spark" id="today-weight-spark"></div>
+          <button class="btn soft" type="button" data-action="log-weight">Log weight</button>
+        </article>
+        <article class="card metric steps">
+          <span class="label">Steps</span>
+          <strong class="big" id="today-steps">0</strong>
+          <span class="sub" id="today-steps-sub"></span>
+          <div class="meter"><i id="today-steps-bar"></i></div>
+          <button class="btn soft" type="button" data-action="log-steps">Log steps</button>
+        </article>
+      </div>
+
+      <article class="card week">
+        <div class="row-head"><span class="label">Last 7 days</span><button class="link" data-go="history" type="button">History ›</button></div>
+        <div class="week-stats" id="week-stats"></div>
+      </article>
+    </section>
+
+    <!-- FAST -->
+    <section class="view" id="view-fast" data-view="fast" hidden>
+      <header class="top">
+        <p class="eyebrow" id="fast-state">Ready when you are</p>
+        <h1>Fasting</h1>
+      </header>
+
+      <div class="ring-wrap">
+        <svg class="ring" viewBox="0 0 280 280" aria-hidden="true">
+          <circle class="track" cx="140" cy="140" r="122"/>
+          <circle class="prog" id="ring-prog" cx="140" cy="140" r="122"/>
+          <circle class="knob" id="ring-knob" cx="140" cy="18" r="9"/>
+        </svg>
+        <div class="ring-center">
+          <span class="ring-label" id="ring-label">Elapsed</span>
+          <strong class="ring-time" id="ring-time">00:00:00</strong>
+          <span class="ring-sub" id="ring-sub">16 h goal</span>
+        </div>
+      </div>
+
+      <div class="fast-times" id="fast-times">
+        <button class="time-box" type="button" id="fast-start-box"><span>Started</span><b id="fast-start">—</b></button>
+        <div class="time-box"><span>Goal reached</span><b id="fast-goal">—</b></div>
+      </div>
+
+      <div class="presets" id="presets" role="radiogroup" aria-label="Fasting goal"></div>
+
+      <button class="btn primary big-btn" type="button" id="fast-toggle">Start fast</button>
+
+      <div class="section-head"><h2>Recent fasts</h2><button class="link" type="button" data-action="add-fast">Add past fast</button></div>
+      <ul class="list" id="fast-list"></ul>
+    </section>
+
+    <!-- HISTORY -->
+    <section class="view" id="view-history" data-view="history" hidden>
+      <header class="top">
+        <h1>History</h1>
+      </header>
+      <div class="seg" id="hist-metric" role="tablist">
+        <button type="button" data-m="weight" class="on">Weight</button>
+        <button type="button" data-m="steps">Steps</button>
+        <button type="button" data-m="fasts">Fasts</button>
+      </div>
+      <div class="chips" id="hist-range">
+        <button type="button" data-r="7">7D</button>
+        <button type="button" data-r="30" class="on">30D</button>
+        <button type="button" data-r="90">90D</button>
+        <button type="button" data-r="365">1Y</button>
+        <button type="button" data-r="0">All</button>
+      </div>
+      <div class="hist-stats" id="hist-stats"></div>
+      <div class="card chart-card"><div class="chart" id="hist-chart"></div></div>
+      <div class="section-head"><h2 id="hist-list-title">Entries</h2><button class="link" type="button" id="hist-add">Add entry</button></div>
+      <ul class="list" id="hist-list"></ul>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="view" id="view-settings" data-view="settings" hidden>
+      <header class="top"><h1>Settings</h1></header>
+
+      <div class="card form-card">
+        <label class="field-row"><span>Weight unit</span>
+          <div class="seg small" id="set-unit"><button type="button" data-u="kg">kg</button><button type="button" data-u="lb">lb</button></div>
+        </label>
+        <label class="field-row"><span>Daily step goal</span><input id="set-stepgoal" type="number" inputmode="numeric" min="0" step="500"></label>
+        <label class="field-row"><span>Default fasting goal (h)</span><input id="set-fast" type="number" inputmode="decimal" min="1" max="168" step="0.5"></label>
+      </div>
+
+      <h2 class="group-title">Your data</h2>
+      <div class="card form-card">
+        <p class="note">Everything is stored on this phone in one SQLite database file. Export it regularly as a backup, or to move it into another database later.</p>
+        <button class="btn primary" type="button" data-action="export-db">Export database (.sqlite)</button>
+        <div class="btn-row">
+          <button class="btn soft" type="button" data-action="export-csv" data-t="weight_entries">Weight CSV</button>
+          <button class="btn soft" type="button" data-action="export-csv" data-t="step_entries">Steps CSV</button>
+          <button class="btn soft" type="button" data-action="export-csv" data-t="fasts">Fasts CSV</button>
+        </div>
+        <label class="btn ghost file-btn">Restore from .sqlite file<input type="file" id="import-file" accept=".sqlite,.db,.sqlite3,application/x-sqlite3,application/octet-stream"></label>
+        <dl class="db-info" id="db-info"></dl>
+      </div>
+      <p class="foot">Daily Tracker · works offline · no account</p>
+    </section>
+  </main>
+
+  <nav class="tabbar" id="tabbar">
+    <button type="button" data-go="today" class="on"><svg viewBox="0 0 24 24"><path d="M4 11.5 12 5l8 6.5V20h-5v-5H9v5H4z"/></svg><span>Today</span></button>
+    <button type="button" data-go="fast"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M10 2.5h4"/></svg><span>Fast</span></button>
+    <button type="button" data-go="history"><svg viewBox="0 0 24 24"><path d="M4 19h16M7 16V10M12 16V6M17 16v-4"/></svg><span>History</span></button>
+    <button type="button" data-go="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg><span>Settings</span></button>
+  </nav>
+
+  <div class="sheet-backdrop" id="sheet-backdrop" hidden></div>
+  <form class="sheet" id="sheet" hidden novalidate>
+    <div class="sheet-grip" aria-hidden="true"></div>
+    <h3 id="sheet-title"></h3>
+    <div id="sheet-body"></div>
+    <p class="sheet-error" id="sheet-error" hidden></p>
+    <div class="sheet-actions" id="sheet-actions"></div>
+  </form>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <div class="boot" id="boot"><p>Opening your data…</p></div>
+
+  <script src="vendor/sql-wasm.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
