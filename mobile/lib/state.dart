@@ -6,6 +6,7 @@ import 'data/db.dart';
 import 'data/models.dart';
 import 'services/health_sync.dart';
 import 'services/notify.dart';
+import 'util/format.dart';
 
 /// Holds everything the screens show. The data set is small (a few rows a
 /// day), so after every write it is simply re-read from SQLite.

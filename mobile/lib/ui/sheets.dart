@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:sqflite/sqflite.dart' show DatabaseException;
 
 import '../data/models.dart';
-import '../state.dart';
 import '../util/format.dart';
 import 'common.dart';
 

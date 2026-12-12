@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../services/health_sync.dart';
-import '../state.dart';
 import '../ui/charts.dart';
 import '../ui/common.dart';
 import '../ui/sheets.dart';
