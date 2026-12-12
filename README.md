@@ -1,6 +1,22 @@
 # Daily Tracker
 
-A small installable phone app for daily **weight**, **steps** and a **fasting timer**.
+A small phone app for daily **weight**, **steps** and a **fasting timer**. It comes in two versions that share one database format:
+
+- **Android app** (Flutter, `mobile/`): reads steps automatically from Health Connect and sends a notification when a fast reaches its goal. Download: **https://donotpush.github.io/daily-tracker/download/**
+- **Web app** (this folder): installable PWA, steps entered by hand. **https://donotpush.github.io/daily-tracker/**
+
+A `.sqlite` file exported from one opens in the other.
+
+## Android app
+
+- Built by GitHub Actions (`.github/workflows/android.yml`) on every push that touches `mobile/`. The signed APK is published as a GitHub Release, and the download page links to the newest one.
+- Signing uses two repository secrets: `ANDROID_KEYSTORE_BASE64` (the keystore, base64) and `ANDROID_KEYSTORE_PASSWORD`. Keep a copy of the keystore: Android only installs updates signed with the same key. Without the secrets, CI still builds (debug-signed) but doesn't publish.
+- Steps: the app reads daily totals from Health Connect (last 30 days) when it opens and on pull-to-refresh. A day you enter or edit by hand is never overwritten by a sync.
+- The last CI run's `flutter analyze` and build output are pushed to the `ci-logs` branch.
+
+The rest of this README covers the web app.
+
+## Web app
 It's a Progressive Web App (PWA): plain HTML/CSS/JS, no build step, no account, works offline.
 
 Data lives in a real **SQLite database file** on the phone (via [sql.js](https://sql.js.org)).

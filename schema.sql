@@ -1,5 +1,6 @@
--- Daily Tracker schema, version 1 (PRAGMA user_version = 1).
--- This is what the app creates inside its SQLite file (see MIGRATIONS in js/db.js).
+-- Daily Tracker schema, version 2 (PRAGMA user_version = 2).
+-- Shared by the web app (MIGRATIONS in js/db.js) and the Android app
+-- (mobile/lib/data/db.dart), so a .sqlite export opens in either.
 -- Dates are local calendar dates ('YYYY-MM-DD'); timestamps are ISO-8601 UTC strings.
 
 CREATE TABLE weight_entries (
@@ -16,7 +17,8 @@ CREATE TABLE step_entries (
   entry_date  TEXT    NOT NULL UNIQUE,
   steps       INTEGER NOT NULL CHECK (steps >= 0),
   created_at  TEXT    NOT NULL,
-  updated_at  TEXT    NOT NULL
+  updated_at  TEXT    NOT NULL,
+  source      TEXT    NOT NULL DEFAULT 'manual'   -- v2: 'manual' | 'health' (Health Connect)
 );
 
 CREATE TABLE fasts (
@@ -60,6 +62,7 @@ CREATE TABLE step_entries (
   user_id     BIGINT,
   entry_date  DATE        NOT NULL,
   steps       INTEGER     NOT NULL CHECK (steps >= 0),
+  source      TEXT        NOT NULL DEFAULT 'manual',
   created_at  TIMESTAMPTZ NOT NULL,
   updated_at  TIMESTAMPTZ NOT NULL,
   UNIQUE (user_id, entry_date)
@@ -80,7 +83,7 @@ CREATE INDEX ON fasts (user_id, started_at);
 CREATE UNIQUE INDEX one_active_fast_per_user ON fasts (user_id) WHERE ended_at IS NULL;
 
 \copy weight_entries (id, entry_date, weight_kg, note, created_at, updated_at) FROM 'weight_entries.csv' CSV HEADER
-\copy step_entries   (id, entry_date, steps, created_at, updated_at)          FROM 'step_entries.csv'   CSV HEADER
+\copy step_entries   (id, entry_date, steps, created_at, updated_at, source)  FROM 'step_entries.csv'   CSV HEADER
 \copy fasts          (id, started_at, ended_at, target_hours, note, created_at, updated_at) FROM 'fasts.csv' CSV HEADER
 SELECT setval(pg_get_serial_sequence('weight_entries', 'id'), (SELECT COALESCE(MAX(id), 1) FROM weight_entries));
 SELECT setval(pg_get_serial_sequence('step_entries',   'id'), (SELECT COALESCE(MAX(id), 1) FROM step_entries));

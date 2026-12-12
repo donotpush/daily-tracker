@@ -53,6 +53,11 @@ const MIGRATIONS = [
     value TEXT NOT NULL
   );
   `,
+  // v2: where a day's steps came from ('manual' or 'health'). The Android app
+  // fills 'health' days from Health Connect and never overwrites 'manual' ones.
+  `
+  ALTER TABLE step_entries ADD COLUMN source TEXT NOT NULL DEFAULT 'manual';
+  `,
 ];
 export const SCHEMA_VERSION = MIGRATIONS.length;
 
@@ -197,13 +202,13 @@ export function stepsOn(date) {
 export function saveSteps(date, steps) {
   const t = now();
   return write(
-    `INSERT INTO step_entries (entry_date, steps, created_at, updated_at) VALUES (?, ?, ?, ?)
-     ON CONFLICT(entry_date) DO UPDATE SET steps = excluded.steps, updated_at = excluded.updated_at`,
+    `INSERT INTO step_entries (entry_date, steps, source, created_at, updated_at) VALUES (?, ?, 'manual', ?, ?)
+     ON CONFLICT(entry_date) DO UPDATE SET steps = excluded.steps, source = 'manual', updated_at = excluded.updated_at`,
     [date, steps, t, t]
   );
 }
 export function moveSteps(id, date, steps) {
-  return write('UPDATE step_entries SET entry_date = ?, steps = ?, updated_at = ? WHERE id = ?', [date, steps, now(), id]);
+  return write("UPDATE step_entries SET entry_date = ?, steps = ?, source = 'manual', updated_at = ? WHERE id = ?", [date, steps, now(), id]);
 }
 export const deleteSteps = (id) => write('DELETE FROM step_entries WHERE id = ?', [id]);
 
